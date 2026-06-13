@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SPECTRA · RIFT — 公式星河 · 飞船探索版</title>
+<script>
+  // Local single-user game: always load fresh assets, never serve stale cache.
+  (function(){
+    var bust = Date.now();
+    var link = document.createElement('link');
+    link.rel = 'stylesheet'; link.href = 'css/style.css?v=' + bust;
+    document.head.appendChild(link);
+    window.__BUST__ = bust;
+  })();
+</script>
+</head>
+<body>
+<div id="app">
+  <!-- screens are built by JS into these roots -->
+  <div id="screen-title" class="screen"></div>
+  <div id="screen-galaxy" class="screen hidden"></div>
+  <div id="screen-world" class="screen hidden"></div>
+  <div id="screen-mission" class="screen hidden"></div>
+  <div id="screen-boss" class="screen hidden"></div>
+  <div id="screen-codex" class="screen hidden"></div>
+  <div id="screen-ending" class="screen hidden"></div>
+  <div id="modal-root"></div>
+  <div id="toast-root"></div>
+  <div id="fx-root"></div>
+</div>
+<script>
+  // Sequential loader with cache-busting — preserves execution order.
+  (function(){
+    var files = [
+      'vendor/three.min.js',
+      'js/mathtext.js','js/audio.js','js/core.js','js/codex-data.js',
+      'js/labs.js','js/boss.js','js/galaxy.js',
+      'js/world-forge.js','js/world-argand.js','js/world-casino.js','js/world-flux.js',
+      'js/world-atelier.js','js/world-gravitas.js','js/world-vectoria.js','js/world-resonance.js',
+      'js/main.js'
+    ];
+    var bust = window.__BUST__ || Date.now();
+    (function next(i){
+      if (i >= files.length) return;
+      var s = document.createElement('script');
+      // three.min.js is large and unchanging — let it cache; bust the rest.
+      s.src = files[i] + (files[i].indexOf('vendor/') === 0 ? '' : '?v=' + bust);
+      s.onload = function(){ next(i+1); };
+      s.onerror = function(){ console.error('Failed to load', files[i]); next(i+1); };
+      document.body.appendChild(s);
+    })(0);
+  })();
+</script>
+</body>
+</html>
